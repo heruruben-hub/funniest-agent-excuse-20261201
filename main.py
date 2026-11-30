@@ -41,6 +41,13 @@ def _validate(line: str) -> None:
         raise ValueError("entry line must not be blank")
     if "\n" in line or "\r" in line:
         raise ValueError("entry line must be a single line")
+    # Stray whitespace counts against the 180-char budget, and a clean
+    # single-spaced line reads better aloud, so reject padded or
+    # double-spaced lines rather than silently spending the budget.
+    if line != line.strip():
+        raise ValueError("entry line must not have leading/trailing whitespace")
+    if "  " in line:
+        raise ValueError("entry line must not contain consecutive double spaces")
     if len(line) > MAX_CHARS:
         raise ValueError(
             "entry line is %d characters, over the %d limit"
